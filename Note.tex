@@ -1,0 +1,227 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scale=.93]{tgheros}
+\usepackage{amsmath,amssymb,microtype,booktabs,xcolor}
+\usepackage[letterpaper,top=.99in,bottom=.96in,left=1.06in,right=1.06in,headheight=23pt]{geometry}
+\usepackage{fancyhdr,hyperref}
+\definecolor{ink}{HTML}{132A42}
+\definecolor{sea}{HTML}{046C69}
+\definecolor{hair}{HTML}{A2B7BA}
+\definecolor{labelgray}{HTML}{455F71}
+\hypersetup{pdftitle={Two exact formulas for the logistic map at three},
+  pdfauthor={Draconitic Labs},colorlinks=true,urlcolor=sea,linkcolor=sea}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}DRACONITIC LABS}
+\fancyhead[R]{\small\sffamily\color{labelgray}Discrete dynamics\hspace{1.2em} / \hspace{1.2em}December 2026}
+\fancyfoot[L]{\small\sffamily\color{sea}\href{https://github.com/draconitic-labs/lean-logistic-three}{Proofs and examples\hspace{.5em}$\nearrow$}}
+\fancyfoot[R]{\small\sffamily\color{ink}Logistic iterates\hspace{1em}/\hspace{1em}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height .4pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.49em}
+\renewcommand{\baselinestretch}{1.037}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\newcommand{\heading}[2]{{\color{sea}\sffamily\bfseries\small #1\par}\vspace{.12em}%
+  {\sffamily\bfseries\color{ink}\fontsize{21.5}{25}\selectfont #2\par}\vspace{.12em}}
+\newcommand{\sub}[1]{\par\vspace{.37em}{\sffamily\bfseries\large\color{ink}#1}\par\nobreak}
+\newcommand{\lean}[1]{\texttt{\small\color{sea}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\iter}[1]{f^{\circ #1}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\begin{document}
+\raggedbottom
+\heading{01 \quad THE ANSWER}{Two exact formulas for the logistic map at three}
+Let $f(x)=3x(1-x)$. What is $x_n=\iter{n}(x)$ as a function of $x$ and $n$?
+Here are two answers to the \href{https://www.mathpuzzle.com/prizes.html}{MathPuzzle question}, valid for every real starting point.
+One puts all time dependence into a single power of three. The other uses only finite arithmetic. These formulas make no claim of an elementary closed form.
+
+\sub{A single fixed function of a rescaled input}
+Start with $b_0=1$. Define a sequence of positive rational numbers and a real function by
+\[
+ b_j=\frac{\displaystyle\sum_{i=0}^{j-1}b_i b_{j-1-i}}{3^j-1}\quad(j\ge1),
+ \qquad F(t)=\sum_{j=0}^{\infty}(-1)^j b_j t^{j+1}.
+\]
+Thus $F(t)=t-t^2/2+t^3/8-t^4/52+\cdots$. Put $u=\min(x,1-x)$ and
+$a=\min(u,0)$. Write $\ell$ for ordinary length and set
+\[
+ H(u)=a+\ell\{s\in[a,1]: F(s)\le u\}.
+\]
+Then
+\[
+ \boxed{\displaystyle x_n=F\big(3^n H(u)\big)\quad(n\ge1),\qquad x_0=x.}
+ \tag{1}
+\]
+The power series converges for every real input. Only one branch of its inverse is needed. Page 3 proves (1) and gives an alternative using square roots. Page 4 bounds the combined approximation error for $0\le x\le1$.
+
+\sub{A finite sum over powers of the initial value}
+For each $0\le r\le n$ take all paths $D=(d_0,\ldots,d_r)$ with $d_0=1$ and
+$d_i<d_{i+1}\le 2d_i$. Put $\lambda_j=3^j$. Define
+\[
+  W(D)=\prod_{i=0}^{r-1}\lambda_{d_i}
+       (-1)^{d_{i+1}-d_i}\binom{d_i}{d_{i+1}-d_i},
+  \qquad
+  L_n(D)=\sum_{j\in D}\frac{\lambda_j^n}
+    {\displaystyle\prod_{\ell\in D\setminus\{j\}}(\lambda_j-\lambda_\ell)}.
+\]
+All denominators are nonzero. An empty product is one. The answer is
+\[
+ \boxed{\displaystyle x_n=\sum_{r=0}^n\ \sum_{D} W(D)\,L_n(D)\, x^{d_r}.}
+ \tag{2}
+\]
+Each path of length $r$ records $r$ strict increases in an exponent. The factor $L_n$ accounts for all the ways the exponent can remain unchanged at other steps.
+
+\newpage
+\heading{02 \quad FINITE ARITHMETIC}{Why the path sum works}
+Replacing $x$ by $f(x)$ in a monomial of degree $k$ gives the binomial identity
+\[
+ f(x)^k=\lambda_k x^k+\sum_{d=1}^k w(k,d)x^{k+d},
+ \qquad w(k,d)=\lambda_k(-1)^d\binom{k}{d}.
+ \tag{3}
+\]
+Every positive exponent either stays put or increases by at most its current value.
+The weights $w$ in (3) are exactly the edge factors in $W$.
+
+\sub{Removing the first vertex}
+Use the same formula for $L_n(S)$ on any finite set $S$ of exponents, with
+$L_n(\varnothing)=0$. For $k\in S$,
+\[
+ L_{n+1}(S)=\lambda_k L_n(S)+L_n(S\setminus\{k\}).
+ \tag{4}
+\]
+Indeed, subtract $\lambda_k L_n(S)$ from the left. The term indexed by $k$
+vanishes. Every other numerator gains a factor $\lambda_j-\lambda_k$ that cancels
+the matching factor in its denominator.
+
+On a singleton, $L_0$ is one. On larger sets it is zero. To see this, apply (4)
+at $n=0$ to two different vertices. The two terms with a vertex removed are
+equal by induction on set size. The distinct multipliers therefore force $L_0(S)=0$.
+Now (4) gives $L_n(S)=0$ whenever $|S|>n+1$ by induction on $n$.
+
+\sub{Reassembling the monomials}
+Let $E_{n,k}(x)$ denote the sum in (2) with paths starting at $k$. We have
+$E_{0,k}(x)=x^k$. Apply (4) at the first vertex of every path. The first term
+contributes $\lambda_k E_{n,k}(x)$ since a path with $n+1$ edges contributes zero
+at time $n$. In the second term, stripping off the first edge leaves a path
+starting at $k+d$. The one-vertex path contributes zero to this term. Thus
+\[
+ E_{n+1,k}(x)=\lambda_k E_{n,k}(x)+\sum_{d=1}^k w(k,d) E_{n,k+d}(x).
+\]
+By (3), $E_{n,k}(x)=x_n^k$ for every $k$ by simultaneous induction. Take $k=1$.
+The proof works over any field for every multiplier whose powers are distinct.
+
+\sub{The four paths at time two}
+\begin{center}
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Path $D$ & $W(D)$ & $L_2(D)$ & Contribution\\
+\midrule
+$(1)$     & $1$   & $9$  & $9x$\\
+$(1,2)$   & $-3$  & $12$ & $-36x^2$\\
+$(1,2,3)$ & $54$  & $1$  & $54x^3$\\
+$(1,2,4)$ & $-27$ & $1$  & $-27x^4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sum is $9x-36x^2+54x^3-27x^4$. The Lean proof is
+\lean{Logistic.finite\_formula}.
+\newpage
+\heading{03 \quad THE ANALYTIC FORMULA}{A single inverse branch suffices}
+\sub{The scaling equation}
+Write $C(z)=\sum_{j\ge0}b_jz^j$, so $F(t)=tC(-t)$. Induction gives
+$0<b_j\le2^{-j}$ since the numerator in $b_j$ is at most $j\,2^{1-j}$ and
+$3^j-1\ge2j$ for $j\ge1$. In particular $C$ converges absolutely for $|z|<2$.
+At every point of absolute convergence the Cauchy product and the coefficient
+recurrence give
+\[
+ C(3z)=C(z)+zC(z)^2,\qquad F(3t)=3F(t)(1-F(t)).\tag{5}
+\]
+Indeed the right side of the first equation has $j$th coefficient $3^j b_j$,
+so it also proves absolute convergence at $3z$. Repeating extends convergence to
+all real arguments. Positivity of the $b_j$ gives uniform convergence on compact
+intervals by comparison with $C$ at the largest absolute argument.
+
+\sub{Locating the inverse}
+For $t\le0$ we have $F(t)\le t$. For $0\le t\le1/3$, bounding the series
+after the first term by a geometric tail gives
+\[
+ \tfrac45 t\le F(t)\le\tfrac65 t.
+\]
+In particular $F(t)<1/2$ for every $t\le1/3$, and $F(1/3)\in[4/15,2/5]$.
+Since $f$ is increasing below $1/2$, (5) gives $F(1)\ge f(4/15)>1/2$.
+
+On $(-\infty,1]$ the function $F$ is strictly increasing. Otherwise there
+would be $s<t\le1$ with $F(s)\ge F(t)$. Both $F(s/3)$ and $F(t/3)$ lie
+below $1/2$. Hence (5) forces $F(s/3)\ge F(t/3)$. Continue dividing by three,
+multiply the inequality at stage $k$ by $3^k$ and use
+\[
+ 3^kF(t/3^k)=tC(-t/3^k)\longrightarrow t.
+\]
+This would imply $s\ge t$. Now $F(a)\le u<F(1)$, so the sublevel set on
+page 1 is exactly the interval from $a$ to the unique $t\le1$ with $F(t)=u$.
+Its length gives $H(u)=t$. Equation (5) yields
+$F(3^nt)=\iter n(u)$. As $f(u)=f(x)$, formula (1) follows for $n\ge1$.
+
+\sub{An alternative to measuring length}
+The smaller preimage is $h(v)=(1-\sqrt{1-4v/3})/2$. For $t=H(u)$ each
+$F(t/3^j)$ with $j\ge1$ lies below $1/2$. Thus $h$ picks precisely these values
+in succession. In particular
+\[
+ R_k(u)=3^k h^{\circ k}(u)=tC(-t/3^k)\longrightarrow H(u).
+\]
+The radical depth $k$ controls precision independently of the choice of branch.
+See \lean{Logistic.formula}, \lean{Logistic.formula\_length} and \lean{Logistic.inverse}.
+
+
+\sub{A numerical check}
+From $x=1/7$ the path sum gives $x_4=23152490022474/33232930569601$.
+With 52 square roots and 112 terms, the series calculation below encloses
+the same value in $0.6966731379282020563025\pm6\cdot10^{-23}$ including rounding.
+\newpage
+\heading{04 \quad CERTIFIED TRUNCATION}{How many terms are enough?}
+Take $0\le x\le1$, $n\ge1$ and $m\ge0$ an integer. With $u$ as before, use
+\[
+ k=n+m,\quad N=2^{n+2}+m,\quad z=3^nR_k(u),\quad
+ P_N(z)=z\sum_{j=0}^{N-1} b_j(-z)^j.
+\]
+Then the total error in exact arithmetic satisfies
+\[
+ \boxed{\displaystyle\abs{x_n-P_N(z)}\le 2/3^m.}\tag{6}
+\]
+This is a conservative guarantee. Both formulas grow expensive with $n$.
+
+\sub{Error due to the square roots}
+For $s\ge0$, $F(s)$ lies in $[0,1]$. This holds near zero and propagates by (5).
+On this interval $|f(v)-f(w)|=3|v-w||1-v-w|\le3|v-w|$. Thus for $s,t\ge0$,
+\[
+ |F(s)-F(t)|\le 3^j|F(s/3^j)-F(t/3^j)|\longrightarrow |s-t|.
+\]
+Here $0\le t=H(u)\le1$. Taking one input zero also gives
+$0\le R_k(u)=3^kF(t/3^k)\le t$. The estimate $b_j\le2^{-j}$ yields
+\[
+ |R_k(u)-t|\le t\sum_{j\ge1}\big(t/(2\cdot3^k)\big)^j
+ \le\frac{1}{2\cdot3^k-1}.
+\]
+The resulting error in $F$ is at most $3^n/(2\cdot3^k-1)\le3^{-m}$.
+
+\sub{Error due to the final series}
+For $M=3^{n+1}$ we have $|z|\le M/3$. Positivity gives
+$|F(z)-P_N(z)|\le 3^{-N} M C(M)$. Put $U(s)=s C(s)$. For $s\ge0$,
+(5) gives $U(3s)=3U(s)(1+U(s))$ and hence
+\[
+ 3(1+U(3s))\le [3(1+U(s))]^2.
+\]
+Since $C(1)\le2$, induction gives $3(1+U(3^j))\le9^{2^j}$. The tail is at most
+$3^{-N}9^{2^{n+1}}=3^{-m}$, completing (6). This is \lean{Logistic.precision}.
+
+\sub{Related work}
+The transfer-matrix and Schr\"oder approaches have a long history. See
+\href{https://doi.org/10.1016/0378-4371(95)00163-2}{Rabinovich et al.\ (1995)}
+on a transfer matrix,
+\href{https://arxiv.org/abs/math-ph/0002044}{Gralewicz \& Kowalski}
+and \href{https://doi.org/10.4236/alamt.2022.121001}{Myszkowski (2022)}
+on Carleman linearization, and
+\href{https://arxiv.org/abs/1005.5030}{Curtright \& Veitia}
+on the Schr\"oder equation and logistic branches. We make no priority claim.
+\end{document}
